@@ -1,5 +1,7 @@
 "use server";
 
+import { createUser } from "@/lib/user";
+
 export async function signup(prevState, formData) {
   const email = formData.get("email");
   const password = formData.get("password");
@@ -19,5 +21,6 @@ export async function signup(prevState, formData) {
     return { errors };
   }
 
-  // Store it in the database (create a new user)
+  // Create a new user & store it in the database
+  createUser(email, password);
 }
