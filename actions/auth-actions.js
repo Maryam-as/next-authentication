@@ -1,5 +1,6 @@
 "use server";
 
+import { hashUserPassword } from "@/lib/hash";
 import { createUser } from "@/lib/user";
 
 export async function signup(prevState, formData) {
@@ -21,6 +22,9 @@ export async function signup(prevState, formData) {
     return { errors };
   }
 
-  // Create a new user & store it in the database
-  createUser(email, password);
+  // Generate a secure hash of the user's password
+  const hashedPassword = hashUserPassword(password);
+
+  // Store the new user with the hashed password
+  createUser(email, hashedPassword);
 }
