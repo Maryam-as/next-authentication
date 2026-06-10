@@ -1,5 +1,7 @@
 "use server";
 
+import { redirect } from "next/navigation";
+
 import { hashUserPassword } from "@/lib/hash";
 import { createUser } from "@/lib/user";
 
@@ -25,6 +27,20 @@ export async function signup(prevState, formData) {
   // Generate a secure hash of the user's password
   const hashedPassword = hashUserPassword(password);
 
-  // Store the new user with the hashed password
-  createUser(email, hashedPassword);
+  try {
+    // Store the new user with the hashed password
+    createUser(email, hashedPassword);
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return {
+        errors: {
+          email:
+            "It seems like an account for the chosen email already exists.",
+        },
+      };
+    }
+    throw error;
+  }
+
+  redirect("/training");
 }
